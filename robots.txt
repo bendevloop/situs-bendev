@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /one-plered/reset-sandi.html
+
+Sitemap: https://bendevloop.github.io/situs-bendev/sitemap.xml
