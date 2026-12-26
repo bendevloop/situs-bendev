@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reset Kata Sandi One Plered — BenDev Media Digital</title>
+<meta name="description" content="Buat kata sandi baru akun One Plered dari tautan reset yang dikirim ke email kamu.">
+<meta name="theme-color" content="#005a44">
+<style>
+:root{
+--hijau:#067a54;--hijau-tua:#005a44;--hijau-gelap:#003d2e;--aksen:#00a878;
+--teks:#16241e;--redup:#5b6f66;--latar:#eef4f1;--garis:#dfe8e2;--lembut:#e7f3ee;
+--merah:#b91c1c}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+margin:0;color:var(--teks);line-height:1.65;
+background:linear-gradient(180deg,#dcebe3 0,#eef4f1 300px,#f6f9f7 100%);
+min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:28px 18px 48px}
+.kartu{background:#fff;border:1px solid var(--garis);border-radius:20px;
+padding:26px 24px;box-shadow:0 10px 30px rgba(0,61,46,.08)}
+.merek{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--hijau);
+color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;
+justify-content:center}
+.merek .nama{font-weight:800;font-size:20px;color:var(--hijau-gelap)}
+.merek .tag{font-size:13px;color:var(--redup)}
+h1{font-size:22px;margin:18px 0 6px;color:var(--hijau-gelap)}
+p{margin:8px 0}
+.redup{color:var(--redup);font-size:14px}
+label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+input{width:100%;padding:12px 14px;border:1px solid var(--garis);
+border-radius:12px;font-size:16px;background:#fff;color:var(--teks)}
+input:focus{outline:2px solid var(--aksen);border-color:var(--aksen)}
+.tombol{display:block;width:100%;text-align:center;border:0;cursor:pointer;
+padding:14px 16px;border-radius:14px;font-size:16px;font-weight:700;
+margin-top:18px;text-decoration:none}
+.tombol-utama{background:var(--hijau);color:#fff}
+.tombol-utama:disabled{opacity:.45;cursor:default}
+.tombol-kedua{background:#fff;color:var(--hijau-tua);
+border:1.5px solid var(--hijau)}
+.pesan{border-radius:12px;padding:12px 14px;margin-top:16px;font-size:14px;
+display:none}
+.pesan.galat{display:block;background:#fdecec;color:var(--merah)}
+.pesan.berhasil{display:block;background:var(--lembut);color:var(--hijau-gelap)}
+.pemisah{display:flex;align-items:center;gap:12px;color:var(--redup);
+font-size:13px;margin:22px 0 4px}
+.pemisah::before,.pemisah::after{content:"";flex:1;height:1px;background:var(--garis)}
+footer{text-align:center;color:var(--redup);font-size:13px;margin-top:22px}
+footer a{color:var(--hijau-tua)}
+</style>
+</head>
+<body>
+<main>
+  <div class="kartu">
+    <div class="merek">
+      <div class="logo">OP</div>
+      <div>
+        <div class="nama">One Plered</div>
+        <div class="tag">Antar makanan, barang, dan layanan</div>
+      </div>
+    </div>
+
+    <h1>Buat kata sandi baru</h1>
+    <p class="redup" id="keterangan">Membuka aplikasi One Plered… Bila aplikasi
+    tidak terbuka otomatis, ketuk tombol di bawah ini.</p>
+
+    <a class="tombol tombol-utama" id="btnBukaApp" href="#">Buka Aplikasi One Plered</a>
+
+    <div class="pemisah">atau buat kata sandi baru di halaman ini</div>
+
+    <form id="formReset" autocomplete="off">
+      <label for="sandiBaru">Kata sandi baru (min. 6 karakter)</label>
+      <input type="password" id="sandiBaru" autocomplete="new-password"
+             minlength="6" required>
+      <label for="ulangiSandi">Ulangi kata sandi baru</label>
+      <input type="password" id="ulangiSandi" autocomplete="new-password"
+             minlength="6" required>
+      <button type="submit" class="tombol tombol-kedua" id="btnSimpan">
+        Simpan Kata Sandi Baru</button>
+    </form>
+
+    <div class="pesan" id="pesan" role="status"></div>
+
+    <p class="redup" style="margin-top:18px">Tautan reset hanya berlaku sekali
+    dan dalam waktu terbatas. Bila tautan sudah tidak berlaku, buka aplikasi
+    One Plered, ketuk <strong>Lupa kata sandi?</strong>, lalu minta tautan baru.</p>
+  </div>
+  <footer>One Plered oleh <a href="../index.html">BenDev Media Digital</a></footer>
+</main>
+
+<script>
+(function () {
+  var API_KEY = "AIzaSyA6Sg8TeqzW48VxX88-66dxquubROLtGhg";
+  var params = new URLSearchParams(window.location.search);
+  var mode = params.get("mode") || "";
+  var oobCode = params.get("oobCode") || "";
+  var pesan = document.getElementById("pesan");
+  var keterangan = document.getElementById("keterangan");
+  var btnBukaApp = document.getElementById("btnBukaApp");
+  var form = document.getElementById("formReset");
+  var btnSimpan = document.getElementById("btnSimpan");
+
+  function tampilPesan(teks, berhasil) {
+    pesan.textContent = teks;
+    pesan.className = "pesan " + (berhasil ? "berhasil" : "galat");
+  }
+
+  if (!oobCode || (mode && mode !== "resetPassword")) {
+    keterangan.textContent = "Tautan reset ini tidak lengkap atau sudah " +
+      "tidak berlaku. Buka aplikasi One Plered, ketuk Lupa kata sandi?, " +
+      "lalu minta tautan baru.";
+    btnBukaApp.style.display = "none";
+    form.style.display = "none";
+    return;
+  }
+
+  var deepLink = "oneplered://reset-sandi?oobCode=" +
+    encodeURIComponent(oobCode);
+  btnBukaApp.href = deepLink;
+
+  // Coba buka aplikasi otomatis; bila tidak terpasang, form web
+  // di bawah tetap bisa dipakai.
+  setTimeout(function () { window.location.href = deepLink; }, 400);
+
+  // Periksa kode lebih dulu agar tautan kedaluwarsa ketahuan
+  // sebelum pengguna mengisi form.
+  fetch("https://identitytoolkit.googleapis.com/v1/accounts:resetPassword?key=" +
+        API_KEY, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ oobCode: oobCode })
+  }).then(function (r) { return r.json().then(function (j) {
+    return { ok: r.ok, json: j };
+  }); }).then(function (hasil) {
+    if (hasil.ok) {
+      var email = hasil.json && hasil.json.email;
+      keterangan.textContent = "Buat kata sandi baru untuk akun " +
+        (email || "kamu") + ". Cara tercepat: buka aplikasi One Plered " +
+        "dengan tombol di bawah, atau isi form di halaman ini.";
+    } else {
+      var kode = hasil.json && hasil.json.error &&
+        hasil.json.error.message || "";
+      keterangan.textContent = "Tautan reset sudah tidak berlaku lagi.";
+      tampilPesan(kode.indexOf("EXPIRED") >= 0
+        ? "Tautan reset sudah kedaluwarsa. Minta tautan baru dari aplikasi One Plered."
+        : "Tautan reset tidak berlaku lagi. Minta tautan baru dari aplikasi One Plered.",
+        false);
+      form.style.display = "none";
+    }
+  }).catch(function () {
+    keterangan.textContent = "Tidak bisa memeriksa tautan reset. " +
+      "Periksa koneksi internetmu, lalu muat ulang halaman ini.";
+  });
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var sandiBaru = document.getElementById("sandiBaru").value;
+    var ulangi = document.getElementById("ulangiSandi").value;
+    if (sandiBaru.length < 6) {
+      tampilPesan("Kata sandi baru minimal 6 karakter.", false);
+      return;
+    }
+    if (sandiBaru !== ulangi) {
+      tampilPesan("Kata sandi baru dan ulangannya tidak sama.", false);
+      return;
+    }
+    btnSimpan.disabled = true;
+    btnSimpan.textContent = "Menyimpan…";
+    fetch("https://identitytoolkit.googleapis.com/v1/accounts:resetPassword?key=" +
+          API_KEY, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ oobCode: oobCode, newPassword: sandiBaru })
+    }).then(function (r) { return r.json().then(function (j) {
+      return { ok: r.ok, json: j };
+    }); }).then(function (hasil) {
+      if (hasil.ok) {
+        form.style.display = "none";
+        keterangan.textContent = "Kata sandi berhasil diganti.";
+        tampilPesan("Kata sandi berhasil diganti. Buka aplikasi " +
+          "One Plered dan masuk dengan kata sandi baru.", true);
+      } else {
+        var kode = hasil.json && hasil.json.error &&
+          hasil.json.error.message || "";
+        btnSimpan.disabled = false;
+        btnSimpan.textContent = "Simpan Kata Sandi Baru";
+        if (kode.indexOf("EXPIRED") >= 0) {
+          tampilPesan("Tautan reset sudah kedaluwarsa. Minta tautan baru dari aplikasi One Plered.", false);
+        } else if (kode.indexOf("INVALID_OOB") >= 0) {
+          tampilPesan("Tautan reset tidak berlaku lagi. Minta tautan baru dari aplikasi One Plered.", false);
+        } else if (kode.indexOf("WEAK_PASSWORD") >= 0) {
+          tampilPesan("Kata sandi minimal 6 karakter.", false);
+        } else {
+          tampilPesan("Gagal mengganti kata sandi. Coba lagi sebentar lagi.", false);
+        }
+      }
+    }).catch(function () {
+      btnSimpan.disabled = false;
+      btnSimpan.textContent = "Simpan Kata Sandi Baru";
+      tampilPesan("Tidak bisa terhubung ke server. Periksa internetmu.", false);
+    });
+  });
+})();
+</script>
+</body>
+</html>
